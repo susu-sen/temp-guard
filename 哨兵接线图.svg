@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 800" font-family="sans-serif">
+  <rect width="960" height="800" fill="#ffffff"/>
+
+  <!-- ===== 标题 ===== -->
+  <text x="20" y="26" font-size="17" font-weight="bold" fill="#111">哨兵板接线图 v4 · ESP32-S3（第二块板，刷 Arduino 固件）</text>
+  <text x="20" y="44" font-size="10" fill="#64748b">2.4" ST7789 彩屏 240×320（板载背光驱动） + SHT30 温湿度 + 光耦继电器 + 5V USB 风扇　｜　小智板刷官方固件不动，本图只画哨兵板</text>
+
+  <!-- ===== 左：彩屏 ===== -->
+  <rect x="20" y="90" width="230" height="270" rx="9" fill="#1e3a5f" stroke="#111" stroke-width="1.5"/>
+  <text x="135" y="115" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">2.4" ST7789 彩屏</text>
+  <text x="135" y="133" text-anchor="middle" font-size="9" fill="#bfdbfe">240×320 IPS · 8 针焊针（已焊好）</text>
+  <line x1="32" y1="143" x2="238" y2="143" stroke="#60a5fa" stroke-width="1"/>
+  <text x="34" y="165" font-size="10" fill="#fff">1  GND  →  GND</text>
+  <text x="34" y="187" font-size="10" fill="#fca5a5">2  VCC  →  5V　★板载稳压</text>
+  <text x="34" y="209" font-size="10" fill="#fff">3  SCL  →  GPIO12（SPI 时钟）</text>
+  <text x="34" y="231" font-size="10" fill="#fff">4  SDA  →  GPIO11（SPI 数据）</text>
+  <text x="34" y="253" font-size="10" fill="#fff">5  RST  →  GPIO8</text>
+  <text x="34" y="275" font-size="10" fill="#fff">6  DC   →  GPIO9</text>
+  <text x="34" y="297" font-size="10" fill="#fff">7  CS   →  GPIO10</text>
+  <text x="34" y="319" font-size="10" fill="#fde68a">8  BL   →  GPIO7 直连（板载驱动）</text>
+  <text x="34" y="342" font-size="9" fill="#bfdbfe">SPI 是 3.3V 逻辑，与 ESP32 直连，不用电平转换</text>
+
+  <!-- ===== 左：SHT30 ===== -->
+  <rect x="20" y="375" width="230" height="125" rx="9" fill="#14532d" stroke="#111" stroke-width="1.5"/>
+  <text x="135" y="399" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">SHT30 温湿度模块</text>
+  <text x="135" y="416" text-anchor="middle" font-size="9" fill="#bbf7d0">温度 ±0.2℃　湿度 ±2%RH　I²C 0x44</text>
+  <text x="34" y="438" font-size="10" fill="#fff">VCC → 3V3　　GND → GND</text>
+  <text x="34" y="456" font-size="10" fill="#fff">SDA → GPIO4</text>
+  <text x="34" y="474" font-size="10" fill="#fff">SCL → GPIO5</text>
+  <text x="34" y="492" font-size="9" fill="#bbf7d0">★ 自带温度，DS18B20 已砍</text>
+
+  <!-- ===== 左：按键 ===== -->
+  <rect x="20" y="515" width="230" height="75" rx="9" fill="#fde68a" stroke="#111" stroke-width="1.5"/>
+  <text x="135" y="538" text-anchor="middle" font-size="11" font-weight="bold" fill="#111">轻触按键</text>
+  <text x="34" y="558" font-size="10" fill="#111">一端 → GPIO17　　另一端 → GND</text>
+  <text x="34" y="576" font-size="9" fill="#78350f">4 脚按键要错开两排插，同排两针会短接</text>
+
+  <!-- ===== 中：ESP32-S3 ===== -->
+  <rect x="355" y="150" width="250" height="430" rx="10" fill="#1f2937" stroke="#111" stroke-width="2"/>
+  <text x="480" y="175" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">ESP32-S3 哨兵板</text>
+  <text x="480" y="192" text-anchor="middle" font-size="9" fill="#9ca3af">N16R8（8MB PSRAM）· 刷 Arduino 固件</text>
+  <line x1="367" y1="202" x2="593" y2="202" stroke="#4b5563" stroke-width="1"/>
+
+  <text x="367" y="222" font-size="10" font-weight="bold" fill="#93c5fd">SPI → 彩屏</text>
+  <text x="367" y="242" font-size="10" fill="#e5e7eb">GPIO12  →  屏 3 SCL</text>
+  <text x="367" y="262" font-size="10" fill="#e5e7eb">GPIO11  →  屏 4 SDA</text>
+  <text x="367" y="282" font-size="10" fill="#e5e7eb">GPIO10  →  屏 7 CS</text>
+  <text x="367" y="302" font-size="10" fill="#e5e7eb">GPIO9   →  屏 6 DC</text>
+  <text x="367" y="322" font-size="10" fill="#e5e7eb">GPIO8   →  屏 5 RST</text>
+
+  <text x="367" y="344" font-size="10" font-weight="bold" fill="#86efac">I²C → SHT30</text>
+  <text x="367" y="364" font-size="10" fill="#e5e7eb">GPIO4   →  SDA</text>
+  <text x="367" y="384" font-size="10" fill="#e5e7eb">GPIO5   →  SCL</text>
+
+  <text x="367" y="406" font-size="10" font-weight="bold" fill="#d8b4fe">控制</text>
+  <text x="367" y="426" font-size="10" fill="#e5e7eb">GPIO7   →  屏 8 BL（背光 PWM 直连）</text>
+  <text x="367" y="446" font-size="10" fill="#e5e7eb">GPIO16  →  继电器 IN</text>
+  <text x="367" y="466" font-size="10" fill="#e5e7eb">GPIO17  →  按键</text>
+
+  <text x="367" y="488" font-size="10" font-weight="bold" fill="#fca5a5">电源</text>
+  <text x="367" y="508" font-size="10" fill="#e5e7eb">5V    →  屏 2 VCC / 继电器 VCC</text>
+  <text x="367" y="528" font-size="10" fill="#e5e7eb">3V3  →  SHT30 VCC</text>
+  <text x="367" y="548" font-size="10" fill="#e5e7eb">GND  →  全部模块共地</text>
+  <text x="367" y="568" font-size="9" fill="#fbbf24">GPIO15/14 留给实验台对照 LED 与短鸣｜26~37 禁用</text>
+
+  <!-- ===== 右：板载背光驱动（11-10 实物核对） ===== -->
+  <rect x="690" y="90" width="250" height="170" rx="9" fill="#14532d" stroke="#111" stroke-width="1.5"/>
+  <text x="815" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">板载背光驱动（不用外接）</text>
+  <text x="815" y="132" text-anchor="middle" font-size="9" fill="#bbf7d0">GMT024-8p10p-SPI VER1.1 实物已核</text>
+  <line x1="702" y1="140" x2="928" y2="140" stroke="#4ade80" stroke-width="1"/>
+  <text x="702" y="158" font-size="10" fill="#fff">背面 D1~D5 LED + R4~R8 限流</text>
+  <text x="702" y="178" font-size="10" fill="#fff">Q1/Q2 板载驱动 → BL 是逻辑脚</text>
+  <text x="702" y="198" font-size="10" fill="#fff">GPIO7 ─[1kΩ 可选]─ 屏 8 BL</text>
+  <text x="702" y="218" font-size="10" fill="#fff">高电平点亮 / ledcWrite(200)</text>
+  <text x="702" y="240" font-size="9" fill="#fde68a">★ 不接 S8050、不串 220~330Ω</text>
+
+  <!-- ===== 右：继电器 ===== -->
+  <rect x="690" y="280" width="250" height="165" rx="9" fill="#4c1d95" stroke="#111" stroke-width="1.5"/>
+  <text x="815" y="304" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">光耦继电器模块 5V</text>
+  <text x="815" y="322" text-anchor="middle" font-size="9" fill="#c4b5fd">SRD-05VDC-SL-C · 跳线 H / 高电平触发 · 10A</text>
+  <line x1="702" y1="330" x2="928" y2="330" stroke="#a78bfa" stroke-width="1"/>
+  <text x="702" y="348" font-size="10" fill="#fff">IN   → GPIO16</text>
+  <text x="702" y="368" font-size="10" fill="#fff">VCC → 5V　　GND → GND</text>
+  <text x="702" y="388" font-size="10" fill="#fde68a">COM + NO → 串在风扇 5V 线（不用 NC）</text>
+  <text x="702" y="412" font-size="9" fill="#ddd6fe">粘连时 NO = 风扇停（安全方向）</text>
+  <text x="702" y="430" font-size="9" fill="#ddd6fe">必须有光耦芯片 + 光耦槽，否则退</text>
+
+  <!-- ===== 右：风扇 ===== -->
+  <rect x="690" y="465" width="250" height="118" rx="9" fill="#0f172a" stroke="#111" stroke-width="1.5"/>
+  <text x="815" y="490" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">5V USB 桌面小风扇</text>
+  <text x="815" y="510" text-anchor="middle" font-size="9" fill="#94a3b8">调试先接这个，别碰 220V</text>
+  <text x="702" y="532" font-size="10" fill="#86efac">26℃ 开 / 24℃ 关（2 度滞回）</text>
+  <text x="702" y="552" font-size="9" fill="#94a3b8">逻辑跑在哨兵本地，断网照样自动控温</text>
+  <text x="702" y="574" font-size="9" fill="#fde68a">实验台①级：COM/NO 改挂 LED+蜂鸣器低压负载，见实验台图</text>
+
+  <!-- ===== 束线（框外空白通道，不压字） ===== -->
+  <path d="M250 225L355 225" stroke="#2563eb" stroke-width="2.5" fill="none"/>
+  <text x="302" y="217" font-size="9" fill="#2563eb" text-anchor="middle">SPI 5 线</text>
+  <path d="M250 430L355 430" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+  <text x="302" y="422" font-size="9" fill="#16a34a" text-anchor="middle">I²C 2 线</text>
+  <path d="M250 552L355 552" stroke="#a855f7" stroke-width="2.5" fill="none"/>
+  <text x="302" y="544" font-size="9" fill="#a855f7" text-anchor="middle">GPIO17</text>
+  <path d="M605 200L690 200" stroke="#ea580c" stroke-width="2.5" fill="none"/>
+  <text x="647" y="192" font-size="9" fill="#ea580c" text-anchor="middle">GPIO7 PWM</text>
+  <path d="M605 350L690 350" stroke="#a855f7" stroke-width="2.5" fill="none"/>
+  <text x="647" y="342" font-size="9" fill="#a855f7" text-anchor="middle">GPIO16</text>
+  <path d="M815 445L815 465" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+  <text x="826" y="459" font-size="9" fill="#16a34a">COM/NO</text>
+
+  <!-- ===== 中下：去耦电容 ===== -->
+  <rect x="355" y="600" width="250" height="70" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="480" y="622" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a5f">去耦电容（就近并联）</text>
+  <text x="367" y="642" font-size="9" fill="#111">100µF → 3V3 ↔ GND（ESP32 引脚旁）</text>
+  <text x="367" y="660" font-size="9" fill="#111">10µF + 100nF → 屏 VCC ↔ GND（靠屏 2 脚）</text>
+  <path d="M480 580L480 600" stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+
+  <!-- ===== 底部说明 ===== -->
+  <rect x="20" y="690" width="920" height="98" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="36" y="710" font-size="12" font-weight="bold" fill="#111">接线要点（照框内表格接，框外粗线只是示意分组）</text>
+  <text x="36" y="730" font-size="10" fill="#111">① 红线=5V/3V3 电源正　黑=GND　蓝=SPI　绿=I²C/触点　紫=控制　橙=背光 PWM</text>
+  <text x="36" y="748" font-size="10" fill="#b91c1c">② GPIO26~37 是 Flash/PSRAM 禁用区，碰了变砖；GPIO0/3/45/46 是 strapping 脚别碰</text>
+  <text x="36" y="766" font-size="10" fill="#111">③ SPI 信号线拉短，别和电源线捆一起走；8 针焊针插面包板中间沟，屏与 ESP32 相邻排最稳</text>
+  <text x="36" y="782" font-size="9" fill="#64748b">④ 日期时间走 NTP（ntp.aliyun.com），不用 DS3231；11-10 实物核：BL 直连 GPIO7，上电先验 BL 极性与整屏电流</text>
+</svg>
