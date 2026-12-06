@@ -36,6 +36,9 @@ jobs:
     - name: Inject custom target
       run: |
         cp -r config/targets/xiaozhi-handheld retro-go/components/retro-go/targets/
+        python -c 'p="retro-go/components/retro-go/config.h"; s=open(p).read(); n="#else\n#warning \"No target defined. Defaulting to ODROID-GO.\""; assert n in s; open(p,"w").write(s.replace(n, "#elif defined(RG_TARGET_XIAOZHI_HANDHELD)\n#include \"targets/xiaozhi-handheld/config.h\"\n"+n, 1))'
+        echo "--- patched target selector ---"
+        sed -n '33,42p' retro-go/components/retro-go/config.h
         echo "--- injected target ---"
         ls -la retro-go/components/retro-go/targets/xiaozhi-handheld/
         echo "--- config head ---"
