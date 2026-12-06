@@ -135,3 +135,17 @@ jobs:
         path: build
         if-no-files-found: warn
         retention-days: 90
+
+    # 10. 把固件也推送到 build-logs 分支，便于本地直接下载
+    - name: Publish firmware to logs branch
+      run: |
+        git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fwrepo
+        mkdir -p fwrepo/firmware
+        cp build/* fwrepo/firmware/
+        ls -lh fwrepo/firmware/
+        cd fwrepo
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -m "ci: publish firmware ${{ github.run_id }}" || true
+        git push origin HEAD:build-logs
