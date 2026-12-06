@@ -38,15 +38,13 @@ jobs:
         echo "--- config head ---"
         head -20 retro-go/components/retro-go/targets/xiaozhi-handheld/config.h
 
-    # 4. 生成针对本 target 的 Dockerfile
+    # 4. 生成针对本 target 的 Dockerfile (去掉patch, 去掉cache, 保留必要步骤)
     - name: Generate Dockerfile
       run: |
         cat > retro-go/Dockerfile.xiaozhi <<'DOCKEREOF'
         FROM espressif/idf:release-v4.4
         WORKDIR /app
         ADD . /app
-        RUN cd /opt/esp/idf && \
-            patch --ignore-whitespace -p1 -i "/app/tools/patches/panic-hook (esp-idf 4).diff" || true
         SHELL ["/bin/bash", "-c"]
         RUN . /opt/esp/idf/export.sh && \
             python rg_tool.py --target=xiaozhi-handheld release
@@ -54,21 +52,33 @@ jobs:
         echo "--- Dockerfile ---"
         cat retro-go/Dockerfile.xiaozhi
 
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-
-    # 5. Docker 编译
+    # 5. Docker 编译 (原生命令, 输出全部写日志)
     - name: Build firmware
-      uses: docker/build-push-action@v6
-      with:
-        context: retro-go
-        file: retro-go/Dockerfile.xiaozhi
-        tags: retro-go-xiaozhi:latest
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-        load: true
+      id: build
+      continue-on-error: true
+      run: |
+        cd retro-go
+        docker build --progress=plain -f Dockerfile.xiaozhi -t retro-go-xiaozhi:latest . 2>&1 | tee ../docker-build.log
+        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a ../docker-build.log
 
-    # 6. 提取固件产物
+    # 6. 无论成败都上传构建日志为 artifact (可下载读取)
+    - name: Upload build log
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-log
+        path: docker-build.log
+        retention-days: 7
+
+    # 7. 判断构建是否成功, 失败则退出
+    - name: Check build result
+      run: |
+        if ! grep -q "BUILD_EXIT=0" docker-build.log; then
+          echo "ERROR: Docker build 失败, 见 job summary"
+          exit 1
+        fi
+
+    # 8. 提取固件产物
     - name: Extract firmware
       run: |
         mkdir -p build
@@ -76,10 +86,9 @@ jobs:
         echo "--- build output ---"
         find build -type f | head -40
         du -sh build
-        # 校验确实出了固件
         if ! ls build/*.img >/dev/null 2>&1; then echo "ERROR: 未生成 .img 固件"; exit 1; fi
 
-    # 7. 上传固件artifact
+    # 9. 上传固件artifact
     - name: Upload firmware
       uses: actions/upload-artifact@v4
       with:
