@@ -3,7 +3,7 @@ name: Build Retro-Go for 小智掌机
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ xiaozhi-fw ]
 
 jobs:
   build:
