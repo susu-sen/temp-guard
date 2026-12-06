@@ -5,6 +5,9 @@ on:
   push:
     branches: [ xiaozhi-fw ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,6 +72,21 @@ jobs:
         name: build-log
         path: docker-build.log
         retention-days: 7
+
+    # 6a. 把完整日志推送到 build-logs 分支，便于本地直接读取排错
+    - name: Publish build log to logs branch
+      if: always()
+      run: |
+        git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logrepo
+        mkdir -p logrepo/logs
+        cp docker-build.log "logrepo/logs/build-${{ github.run_id }}.log"
+        cp docker-build.log logrepo/logs/latest.log
+        cd logrepo
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -m "ci: publish build log ${{ github.run_id }}" || true
+        git push origin HEAD:build-logs
 
     # 6b. 把错误行与日志尾部写进 job summary，便于无 artifact 权限时排错
     - name: Write build diagnostics to summary
