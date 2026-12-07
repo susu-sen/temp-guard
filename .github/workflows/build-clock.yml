@@ -30,7 +30,7 @@ jobs:
           . $IDF_PATH/export.sh
           idf.py set-target esp32s3
           idf.py build
-        } 2>&1 | tee ../clock-build.log
+        } 2>&1 | tee clock-build.log
         echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a clock-build.log
 
     - name: Publish build log
