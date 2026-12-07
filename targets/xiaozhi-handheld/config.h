@@ -8,9 +8,9 @@
 // Target definition
 #define RG_TARGET_NAME             "XIAOZHI-HANDHELD"
 
-// Storage —— SD卡用独立SPI, CS=GPIO8
+// Storage —— SD卡与屏共用SPI2总线(同一组MOSI=11/CLK=12), CS=GPIO8
 #define RG_STORAGE_ROOT             "/sd"
-#define RG_STORAGE_SDSPI_HOST       SPI3_HOST
+#define RG_STORAGE_SDSPI_HOST       SPI2_HOST
 #define RG_STORAGE_SDSPI_SPEED      SDMMC_FREQ_DEFAULT
 
 // Audio —— MAX98357A, I2S BCK=4 WS=5 DATA=7 (掌机只用功放放音,麦克风不用)
@@ -24,7 +24,7 @@
 #define RG_SCREEN_BACKLIGHT         1
 #define RG_SCREEN_WIDTH             480
 #define RG_SCREEN_HEIGHT            320
-// RG_SCREEN_ROTATION/RGB_BGR 在 rg_display.c 中控制 MADCTL(0x36)低3位;
+// RG_SCREEN_ROTATION/RGB_BGR 由 ili9341.h 的 lcd_init() 合成 MADCTL(0x36);
 // 这里保留 INVERT 与 OFFSET 便于到货实测微调
 #define RG_SCREEN_ROTATION          0   // 0~7 到货实测调,横屏正常为0或4
 #define RG_SCREEN_RGB_BGR           1   // ST7796S 默认BGR
@@ -38,7 +38,6 @@
     ILI9341_CMD(0xC0, 0x19, 0x1A);        /* Power Control 1 */              \
     ILI9341_CMD(0xC1, 0x10);              /* Power Control 2 */              \
     ILI9341_CMD(0xC5, 0x00, 0x19, 0x80);  /* VCOM Control */                 \
-    ILI9341_CMD(0x36, 0x08);              /* MADCTL: BGR, 横屏 */            \
     ILI9341_CMD(0xB1, 0x00, 0x10);        /* Frame Rate 60Hz */              \
     ILI9341_CMD(0xB4, 0x00);              /* Display Inversion Control */    \
     ILI9341_CMD(0xB6, 0x02, 0x22);        /* Display Function Control */     \
@@ -78,7 +77,7 @@
 #define RG_GPIO_LCD_BCKL            GPIO_NUM_9      // 经Q1 8050驱动,高电平亮
 #define RG_GPIO_LCD_RST             GPIO_NUM_13
 
-// SD Card —— 独立SPI3, CS=GPIO8
+// SD Card —— 与屏共用SPI2, CS=GPIO8 (MISO不接, MOSI/CLK与屏相同)
 #define RG_GPIO_SDSPI_MISO          GPIO_NUM_NC
 #define RG_GPIO_SDSPI_MOSI          GPIO_NUM_11
 #define RG_GPIO_SDSPI_CLK           GPIO_NUM_12
