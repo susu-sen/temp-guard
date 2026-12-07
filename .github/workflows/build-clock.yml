@@ -18,6 +18,7 @@ jobs:
       uses: actions/checkout@v4
       with:
         path: config
+        ref: ${{ github.sha }}
 
     - name: Build clock firmware
       shell: bash
@@ -26,6 +27,9 @@ jobs:
         LOG_FILE="$GITHUB_WORKSPACE/clock-build.log"
         {
           set -e
+          echo "===== GITHUB_SHA=${GITHUB_SHA} ====="
+          echo "===== idf_component.yml ====="
+          cat "$GITHUB_WORKSPACE/config/clock-app/main/idf_component.yml"
           cp -r "$GITHUB_WORKSPACE/config/clock-app" "$GITHUB_WORKSPACE/app"
           cd "$GITHUB_WORKSPACE/app"
           . $IDF_PATH/export.sh
