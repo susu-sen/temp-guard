@@ -23,31 +23,34 @@ jobs:
       shell: bash
       run: |
         set -o pipefail
+        LOG_FILE="$GITHUB_WORKSPACE/clock-build.log"
         {
           set -e
-          cp -r config/clock-app app
-          cd app
+          cp -r "$GITHUB_WORKSPACE/config/clock-app" "$GITHUB_WORKSPACE/app"
+          cd "$GITHUB_WORKSPACE/app"
           . $IDF_PATH/export.sh
           idf.py set-target esp32s3
           idf.py build
-        } 2>&1 | tee clock-build.log
-        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a clock-build.log
+        } 2>&1 | tee "$LOG_FILE"
+        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a "$LOG_FILE"
 
     - name: Publish build log
       if: always()
       shell: bash
       run: |
-        git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logrepo
-        mkdir -p logrepo/logs
-        if [ -f clock-build.log ]; then
-          cp clock-build.log logrepo/logs/clock-latest.log
+        set -e
+        LOG_FILE="$GITHUB_WORKSPACE/clock-build.log"
+        git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$GITHUB_WORKSPACE/logrepo"
+        mkdir -p "$GITHUB_WORKSPACE/logrepo/logs"
+        if [ -f "$LOG_FILE" ]; then
+          cp "$LOG_FILE" "$GITHUB_WORKSPACE/logrepo/logs/clock-latest.log"
           echo "===== clock build log tail =====" >> "$GITHUB_STEP_SUMMARY"
-          tail -n 120 clock-build.log >> "$GITHUB_STEP_SUMMARY" || true
+          tail -n 120 "$LOG_FILE" >> "$GITHUB_STEP_SUMMARY" || true
         else
-          echo "No clock-build.log was produced" > logrepo/logs/clock-latest.log
+          echo "No clock-build.log was produced" > "$GITHUB_WORKSPACE/logrepo/logs/clock-latest.log"
           echo "No clock-build.log was produced" >> "$GITHUB_STEP_SUMMARY"
         fi
-        cd logrepo
+        cd "$GITHUB_WORKSPACE/logrepo"
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git add .
