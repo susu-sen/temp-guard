@@ -22,12 +22,16 @@ jobs:
     - name: Build clock firmware
       shell: bash
       run: |
-        cp -r config/clock-app app
-        cd app
-        . $IDF_PATH/export.sh
-        idf.py set-target esp32s3
-        idf.py build 2>&1 | tee ../clock-build.log
-        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a ../clock-build.log
+        set -o pipefail
+        {
+          set -e
+          cp -r config/clock-app app
+          cd app
+          . $IDF_PATH/export.sh
+          idf.py set-target esp32s3
+          idf.py build
+        } 2>&1 | tee ../clock-build.log
+        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a clock-build.log
 
     - name: Publish build log
       if: always()
@@ -35,7 +39,14 @@ jobs:
       run: |
         git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logrepo
         mkdir -p logrepo/logs
-        cp clock-build.log logrepo/logs/clock-latest.log
+        if [ -f clock-build.log ]; then
+          cp clock-build.log logrepo/logs/clock-latest.log
+          echo "===== clock build log tail =====" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 120 clock-build.log >> "$GITHUB_STEP_SUMMARY" || true
+        else
+          echo "No clock-build.log was produced" > logrepo/logs/clock-latest.log
+          echo "No clock-build.log was produced" >> "$GITHUB_STEP_SUMMARY"
+        fi
         cd logrepo
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
