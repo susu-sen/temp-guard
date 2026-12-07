@@ -1,0 +1,75 @@
+name: Build A-state Clock (xiaozhi-handheld)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ clock-fw ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v4.4
+    steps:
+    - name: Checkout clock app
+      uses: actions/checkout@v4
+      with:
+        path: config
+
+    - name: Build clock firmware
+      shell: bash
+      run: |
+        cp -r config/clock-app app
+        cd app
+        . $IDF_PATH/export.sh
+        idf.py set-target esp32s3
+        idf.py build 2>&1 | tee ../clock-build.log
+        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a ../clock-build.log
+
+    - name: Publish build log
+      if: always()
+      shell: bash
+      run: |
+        git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" logrepo
+        mkdir -p logrepo/logs
+        cp clock-build.log logrepo/logs/clock-latest.log
+        cd logrepo
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -m "ci: clock build log ${{ github.run_id }}" || true
+        git push origin HEAD:build-logs
+
+    - name: Check build result
+      shell: bash
+      run: |
+        if ! grep -q "BUILD_EXIT=0" clock-build.log; then
+          echo "ERROR: clock build failed, see log"
+          exit 1
+        fi
+
+    - name: Publish firmware
+      shell: bash
+      run: |
+        mkdir -p fw
+        cp app/build/clock-app.bin fw/ 2>/dev/null || true
+        cp app/build/bootloader/bootloader.bin fw/ 2>/dev/null || true
+        cp app/build/partition_table/partition-table.bin fw/ 2>/dev/null || true
+        ls -lh fw/
+        cd logrepo
+        mkdir -p firmware-clock
+        cp ../fw/* firmware-clock/
+        git add .
+        git commit -m "ci: clock firmware ${{ github.run_id }}" || true
+        git push origin HEAD:build-logs
+
+    - name: Upload firmware artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: clock-firmware
+        path: fw
+        if-no-files-found: error
+        retention-days: 90
