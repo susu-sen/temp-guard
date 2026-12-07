@@ -186,7 +186,6 @@ static void init_display(void)
         .hres = LCD_WIDTH,
         .vres = LCD_HEIGHT,
         .monochrome = false,
-        .color_format = LV_COLOR_FORMAT_RGB565,
         .rotation = {
             .swap_xy = false,
             .mirror_x = false,
@@ -194,7 +193,6 @@ static void init_display(void)
         },
         .flags = {
             .buff_dma = true,
-            .swap_bytes = false,
         },
     };
     disp = lvgl_port_add_disp(&disp_cfg);
