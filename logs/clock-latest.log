@@ -1,4 +1,4 @@
-===== GITHUB_SHA=2a475c9d732d3d19841ac05e674c1837e04181e6 =====
+===== GITHUB_SHA=c0afabc62fcef61970428a0f060e9e0daffdab6e =====
 ===== idf_component.yml =====
 ## 小智掌机 A 态时钟日历 - 依赖组件
 ## LVGL 8.3 + 全汉字库(lv_font_source_han_sans_bold_14 覆盖3500常用字)
@@ -8,7 +8,7 @@ dependencies:
   lvgl/lvgl:
     version: '8.3.11'
   esp_lvgl_port:
-    version: '2.1.0'
+    version: '1.4.0'
   espressif/esp_lcd_st7796:
     version: '~1.4.0'
 Detecting the Python interpreter
@@ -59,80 +59,18 @@ Go to the project directory and run:
 -- Project is not inside a git repository, or git repository has no commits; will not use 'git describe' to determine PROJECT_VER.
 -- Building ESP-IDF components for target esp32s3
 Dependencies lock doesn't exist, solving dependencies.
-....CMake Error at /opt/esp/idf/tools/cmake/build.cmake:463 (message):
-  Traceback (most recent call last):
-
-    File "/usr/lib/python3.8/runpy.py", line 194, in _run_module_as_main
-      return _run_code(code, main_globals, None,
-    File "/usr/lib/python3.8/runpy.py", line 87, in _run_code
-      exec(code, run_globals)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/prepare_components/__main__.py", line 6, in <module>
-      main()
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/prepare_components/prepare.py", line 132, in main
-      args.func(args)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/prepare_components/prepare.py", line 27, in prepare_dep_dirs
-      ComponentManager(
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/core.py", line 111, in wrapper
-      return func(self, *args, **kwargs)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/core.py", line 745, in prepare_dep_dirs
-      downloaded_components = download_project_dependencies(
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/dependencies.py", line 287, in download_project_dependencies
-      solution = solver.solve()
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/version_solver/version_solver.py", line 130, in solve
-      return self._solve(self.old_solution)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/version_solver/version_solver.py", line 107, in _solve
-      self.solve_manifest(manifest, cur_solution=cur_solution)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/version_solver/version_solver.py", line 187, in solve_manifest
-      self.solve_component(dep, manifest_path=manifest.path, cur_solution=cur_solution)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/version_solver/version_solver.py", line 231, in solve_component
-      self.solve_component(dep)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/version_solver/version_solver.py", line 207, in solve_component
-      cmp_with_versions, source = self.get_versions_from_sources(
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_manager/version_solver/version_solver.py", line 158, in get_versions_from_sources
-      cmp_with_versions = source.versions(
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/sources/web_service.py", line 203, in versions
-      cmp_with_versions = self._api_client.versions(component_name=name, spec=spec)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/registry/storage_client.py", line 71, in wrapper
-      return f(self, request=request, *args, **kwargs)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/registry/storage_client.py", line 83, in versions
-      cmp_with_versions = super(StorageClient, self).versions(
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/registry/base_client.py", line 158, in versions
-      versions=[
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/registry/base_client.py", line 162, in <listcomp>
-      dependencies=self.version_dependencies(version),
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/registry/base_client.py", line 125, in version_dependencies
-      optional_requirement=tools.manifest.OptionalRequirement.fromdict(dependency),
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/manifest.py", line 271, in fromdict
-      rules=[_to_optional_dependency(rule) for rule in d.get('rules', [])],
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/manifest.py", line 271, in <listcomp>
-      rules=[_to_optional_dependency(rule) for rule in d.get('rules', [])],
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/manifest.py", line 265, in _to_optional_dependency
-      return OptionalDependency.fromdict(d)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/if_parser.py", line 44, in fromdict
-      return cls(d.get('if'), d.get('version'))  # type: ignore
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/if_parser.py", line 36, in __init__
-      self.if_clause = IfClause.from_string(clause)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/if_parser.py", line 95, in from_string
-      return parse_if_clause(s)
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/idf_component_tools/manifest/if_parser.py", line 264, in parse_if_clause
-      return BOOL_EXPR.parseString(s, parseAll=True)[0]
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/pyparsing.py", line 1814, in parseString
-      raise exc
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/pyparsing.py", line 1808, in parseString
-      se._parse( instring, loc )
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/pyparsing.py", line 1548, in _parseNoCache
-      loc,tokens = self.parseImpl( instring, preloc, doActions )
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/pyparsing.py", line 3722, in parseImpl
-      loc, exprtokens = e._parse( instring, loc, doActions )
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/pyparsing.py", line 1552, in _parseNoCache
-      loc,tokens = self.parseImpl( instring, preloc, doActions )
-    File "/opt/esp/python_env/idf4.4_py3.8_env/lib/python3.8/site-packages/pyparsing.py", line 3502, in parseImpl
-      raise ParseException(instring, loc, self.errmsg, self)
-
-  pyparsing.ParseException: Expected end of text (at char 18), (line:1,
-  col:19)
-
+........Updating lock file at /__w/temp-guard/temp-guard/app/dependencies.lock
+Processing 5 dependencies:
+[1/5] espressif/cmake_utilities (0.5.3)
+[2/5] espressif/esp_lcd_st7796 (1.4.0)
+[3/5] espressif/esp_lvgl_port (1.4.0)
+[4/5] idf (4.4.8)
+[5/5] lvgl/lvgl (8.3.11)
+CMake Error at /opt/esp/idf/tools/cmake/build.cmake:201 (message):
+  Failed to resolve component 'esp_adc'.
 Call Stack (most recent call first):
+  /opt/esp/idf/tools/cmake/build.cmake:236 (__build_resolve_and_add_req)
+  /opt/esp/idf/tools/cmake/build.cmake:518 (__build_expand_requirements)
   /opt/esp/idf/tools/cmake/project.cmake:476 (idf_build_process)
   CMakeLists.txt:3 (project)
 
