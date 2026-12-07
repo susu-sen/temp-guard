@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: espressif/idf:release-v4.4
+      image: espressif/idf:release-v5.1
     steps:
     - name: Checkout clock app
       uses: actions/checkout@v4
