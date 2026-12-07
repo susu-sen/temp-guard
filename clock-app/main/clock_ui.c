@@ -2,6 +2,7 @@
 // 参考 DD_Clock (ESP32-S3 N16R8 + LVGL 8.3) 的时钟页风格
 // 布局: 顶部状态栏 / 中部左右双大数字块(时·分) / 底部信息条 / 档位提示
 #include "clock_ui.h"
+#include "board_pins.h"
 #include "lvgl.h"
 
 // 全汉字库 (覆盖3500常用字, LVGL8格式)
