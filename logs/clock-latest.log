@@ -1,1 +1,72 @@
-No clock-build.log was produced
+Detecting the Python interpreter
+Checking "python" ...
+Python 3.8.10
+"python" has been detected
+Adding ESP-IDF tools to PATH...
+Using Python interpreter in /opt/esp/python_env/idf4.4_py3.8_env/bin/python
+Checking if Python packages are up to date...
+Python requirements from /opt/esp/idf/requirements.txt are satisfied.
+Added the following directories to PATH:
+  /opt/esp/idf/components/esptool_py/esptool
+  /opt/esp/idf/components/espcoredump
+  /opt/esp/idf/components/partition_table
+  /opt/esp/idf/components/app_update
+  /opt/esp/tools/xtensa-esp-elf-gdb/11.2_20220823/xtensa-esp-elf-gdb/bin
+  /opt/esp/tools/riscv32-esp-elf-gdb/11.2_20220823/riscv32-esp-elf-gdb/bin
+  /opt/esp/tools/xtensa-esp32-elf/esp-2021r2-patch5-8.4.0/xtensa-esp32-elf/bin
+  /opt/esp/tools/xtensa-esp32s2-elf/esp-2021r2-patch5-8.4.0/xtensa-esp32s2-elf/bin
+  /opt/esp/tools/xtensa-esp32s3-elf/esp-2021r2-patch5-8.4.0/xtensa-esp32s3-elf/bin
+  /opt/esp/tools/riscv32-esp-elf/esp-2021r2-patch5-8.4.0/riscv32-esp-elf/bin
+  /opt/esp/tools/esp32ulp-elf/2.35_20220830/esp32ulp-elf/bin
+  /opt/esp/tools/cmake/3.23.1/bin
+  /opt/esp/tools/openocd-esp32/v0.12.0-esp32-20240318/openocd-esp32/bin
+  /opt/esp/python_env/idf4.4_py3.8_env/bin
+  /opt/esp/idf/tools
+Done! You can now compile ESP-IDF projects.
+Go to the project directory and run:
+
+  idf.py build
+
+-- Found Git: /usr/bin/git (found version "2.25.1") 
+-- ccache will be used for faster recompilation
+-- The C compiler identification is GNU 8.4.0
+-- The CXX compiler identification is GNU 8.4.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /opt/esp/tools/xtensa-esp32s3-elf/esp-2021r2-patch5-8.4.0/xtensa-esp32s3-elf/bin/xtensa-esp32s3-elf-gcc
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /opt/esp/tools/xtensa-esp32s3-elf/esp-2021r2-patch5-8.4.0/xtensa-esp32s3-elf/bin/xtensa-esp32s3-elf-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/esp/tools/xtensa-esp32s3-elf/esp-2021r2-patch5-8.4.0/xtensa-esp32s3-elf/bin/xtensa-esp32s3-elf-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Project is not inside a git repository, or git repository has no commits; will not use 'git describe' to determine PROJECT_VER.
+-- Building ESP-IDF components for target esp32s3
+Dependencies lock doesn't exist, solving dependencies.
+............HINT: Please check manifest file of the following component(s): main
+CMake Error at /opt/esp/idf/tools/cmake/build.cmake:463 (message):
+  WARNING: Component "espressif/esp_lvgl_port" not found
+
+  WARNING: Component "espressif/esp_lvgl_port" not found
+
+  ERROR: Because project depends on espressif/esp_lvgl_port (2.0.2) which
+  doesn't match any versions, version solving failed.
+
+Call Stack (most recent call first):
+  /opt/esp/idf/tools/cmake/project.cmake:476 (idf_build_process)
+  CMakeLists.txt:3 (project)
+
+
+-- Configuring incomplete, errors occurred!
+See also "/__w/temp-guard/temp-guard/app/build/CMakeFiles/CMakeOutput.log".
+cmake failed with exit code 1
+Adding "set-target"'s dependency "fullclean" to list of commands with default set of options.
+Executing action: fullclean
+Build directory '/__w/temp-guard/temp-guard/app/build' not found. Nothing to clean.
+Executing action: set-target
+Set Target to: esp32s3, new sdkconfig created. Existing sdkconfig renamed to sdkconfig.old.
+Running cmake in directory /__w/temp-guard/temp-guard/app/build
+Executing "cmake -G Ninja -DPYTHON_DEPS_CHECKED=1 -DESP_PLATFORM=1 -DIDF_TARGET=esp32s3 -DIDF_TARGET=esp32s3 -DCCACHE_ENABLE=1 /__w/temp-guard/temp-guard/app"...
