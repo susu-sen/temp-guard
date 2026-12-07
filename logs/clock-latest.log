@@ -1,3 +1,16 @@
+===== GITHUB_SHA=2a475c9d732d3d19841ac05e674c1837e04181e6 =====
+===== idf_component.yml =====
+## 小智掌机 A 态时钟日历 - 依赖组件
+## LVGL 8.3 + 全汉字库(lv_font_source_han_sans_bold_14 覆盖3500常用字)
+dependencies:
+  idf:
+    version: '>=4.4.0'
+  lvgl/lvgl:
+    version: '8.3.11'
+  esp_lvgl_port:
+    version: '2.1.0'
+  espressif/esp_lcd_st7796:
+    version: '~1.4.0'
 Detecting the Python interpreter
 Checking "python" ...
 Python 3.8.10
