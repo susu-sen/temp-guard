@@ -32,8 +32,8 @@ jobs:
         # 官方只在 CONFIG_BOARD_TYPE_JIUCHUAN 等分支追加，本板型(bread-compact-wifi-s3cam)不满足，
         # 故在 idf_component_register 的 PRIV_REQUIRES 里直接补 fatfs 之后。
         python3 - <<'PYEOF'
-        import re
-        p = "$GITHUB_WORKSPACE/xiaozhi/main/CMakeLists.txt"
+        import re, os
+        p = os.path.join(os.environ["GITHUB_WORKSPACE"], "xiaozhi", "main", "CMakeLists.txt")
         s = open(p, encoding="utf-8").read()
         if "SELF_SDMMC_PATCH" in s:
             print("already patched, skip")
