@@ -9,7 +9,9 @@
                 "camera_vflip": false
             },
             "sdkconfig_append": [
-                "CONFIG_LCD_ST7789_240X320=y"
+                "CONFIG_LCD_ST7789_240X320=y",
+                "CONFIG_FATFS_LFN_HEAP=y",
+                "CONFIG_FATFS_CODEPAGE_936=y"
             ]
         }
     ]

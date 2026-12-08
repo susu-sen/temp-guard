@@ -30,11 +30,17 @@
 #define AUDIO_I2S_SPK_GPIO_BCLK GPIO_NUM_21
 #define AUDIO_I2S_SPK_GPIO_LRCK GPIO_NUM_14
 
-#define BUILTIN_LED_GPIO        GPIO_NUM_48
+// GPIO48 让给 VOL- 按键 -> 关掉板载 WS2812 输出驱动（SingleLed 遇 NC 安全降级，只打 warning）
+#define BUILTIN_LED_GPIO        GPIO_NUM_NC
 #define BOOT_BUTTON_GPIO        GPIO_NUM_0
 #define TOUCH_BUTTON_GPIO       GPIO_NUM_NC
-#define VOLUME_UP_BUTTON_GPIO   GPIO_NUM_NC
-#define VOLUME_DOWN_BUTTON_GPIO GPIO_NUM_NC
+#define VOLUME_UP_BUTTON_GPIO   GPIO_NUM_2
+#define VOLUME_DOWN_BUTTON_GPIO GPIO_NUM_48
+
+// microSD 板载 1-bit SDIO：CLK=39 / CMD=38 / D0=40（板上 R11/R12/R13 已有 10K 外部上拉）
+#define SD_CLK_PIN GPIO_NUM_39
+#define SD_CMD_PIN GPIO_NUM_38
+#define SD_D0_PIN  GPIO_NUM_40
 
 // Camera: 鹿小班 CAM-U2 原理图 14 脚，与官方 s3cam 逐脚一致
 #define CAMERA_PIN_D0 GPIO_NUM_11

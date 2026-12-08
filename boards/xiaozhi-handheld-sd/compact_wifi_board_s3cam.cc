@@ -9,6 +9,7 @@
 #include "lamp_controller.h"
 #include "led/single_led.h"
 #include "esp32_camera.h"
+#include "sd_card.h"
 
 #include <esp_log.h>
 #include <driver/i2c_master.h>
@@ -64,10 +65,13 @@ class CompactWifiBoardS3Cam : public WifiBoard {
 private:
  
     Button boot_button_;
+    Button volume_up_button_;
+    Button volume_down_button_;
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
     LcdDisplay* display_;
 #endif
     Esp32Camera* camera_;
+    SdCard sd_card_;
 
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
     void InitializeSpi() {
@@ -167,17 +171,86 @@ private:
             }
             app.ToggleChatState();
         });
+
+        // VOL+ / VOL- 两态共用音量键（官方 s3cam 原为 NC，本板 GPIO2 / GPIO48）
+        volume_up_button_.OnClick([this]() {
+            auto codec = GetAudioCodec();
+            auto volume = codec->output_volume() + 10;
+            if (volume > 100) volume = 100;
+            codec->SetOutputVolume(volume);
+            ESP_LOGI(TAG, "VOL+ -> %d", volume);
+        });
+        volume_up_button_.OnLongPress([this]() {
+            GetAudioCodec()->SetOutputVolume(100);
+            ESP_LOGI(TAG, "VOL+ long -> max volume");
+        });
+        volume_down_button_.OnClick([this]() {
+            auto codec = GetAudioCodec();
+            auto volume = codec->output_volume() - 10;
+            if (volume < 0) volume = 0;
+            codec->SetOutputVolume(volume);
+            ESP_LOGI(TAG, "VOL- -> %d", volume);
+        });
+        volume_down_button_.OnLongPress([this]() {
+            GetAudioCodec()->SetOutputVolume(0);
+            ESP_LOGI(TAG, "VOL- long -> mute");
+        });
+    }
+
+    // 挂载microSD，注册统一读卡工具 self.sdcard.query（list / read）
+    void InitializeSdCardAndTools() {
+        if (!sd_card_.Init()) {
+            ESP_LOGW(TAG, "SD card init failed, sdcard tool will report unavailable");
+        }
+        auto& mcp = McpServer::GetInstance();
+        mcp.AddTool("self.sdcard.query",
+            "Query files on the microSD card of this device. "
+            "Use action=list to list a directory, action=read to read a UTF-8 text file. "
+            "Paths are relative to /sdcard (e.g. \"notes/hello.txt\"); use \"/\" for root. "
+            "Returns the directory list or the file text so you can answer or read it aloud.",
+            PropertyList({
+                Property("action", kPropertyTypeString),
+                Property("path", kPropertyTypeString)
+            }),
+            [this](const PropertyList& properties) -> ReturnValue {
+                if (!sd_card_.IsMounted()) return std::string("SD card unavailable");
+                auto action = properties["action"].value<std::string>();
+                auto path = properties["path"].value<std::string>();
+                if (action == "list") {
+                    std::string json;
+                    size_t count = 0, index = 0;
+                    sd_card_.ListDir(path, json, 4096, count, index);
+                    return json;
+                }
+                if (action == "read") {
+                    FILE* f = sd_card_.Open(path, "r");
+                    if (f == nullptr) return std::string("File not found: " + path);
+                    std::string content;
+                    char buf[512];
+                    size_t n = 0;
+                    while (sd_card_.Read(f, buf, sizeof(buf), n) && n > 0) {
+                        content.append(buf, n);
+                        if (content.size() >= 6000) break;  // 截断到安全长度
+                    }
+                    sd_card_.Close(f);
+                    return content;
+                }
+                return std::string("Unknown action: " + action);
+            });
     }
 
 public:
     CompactWifiBoardS3Cam() :
-        boot_button_(BOOT_BUTTON_GPIO) {
+        boot_button_(BOOT_BUTTON_GPIO),
+        volume_up_button_(VOLUME_UP_BUTTON_GPIO),
+        volume_down_button_(VOLUME_DOWN_BUTTON_GPIO) {
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
         InitializeSpi();
         InitializeLcdDisplay();
 #endif
         InitializeButtons();
         InitializeCamera();
+        InitializeSdCardAndTools();
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
         if (DISPLAY_BACKLIGHT_PIN != GPIO_NUM_NC) {
             GetBacklight()->RestoreBrightness();
