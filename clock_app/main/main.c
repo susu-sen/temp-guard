@@ -93,6 +93,7 @@ static lv_obj_t* s_label_song;
 static lv_obj_t* s_label_status;
 
 static void ui_build(void) {
+    lvgl_port_lock(0);
     lv_obj_t* scr = lv_disp_get_scr_act(s_disp);
     lv_obj_set_style_bg_color(scr, lv_color_hex(0x101820), 0);
 
@@ -140,6 +141,7 @@ static void ui_build(void) {
     lv_label_set_text(s_label_status, "STOP");
     lv_obj_set_style_text_color(s_label_status, lv_color_hex(0x00FF7F), 0);
     lv_obj_align(s_label_status, LV_ALIGN_BOTTOM_LEFT, 8, -8);
+    lvgl_port_unlock();
 }
 
 static void ui_update_task(void* arg) {
@@ -149,29 +151,33 @@ static void ui_update_task(void* arg) {
         vTaskDelay(1000 / portTICK_PERIOD_MS);
         if (!s_disp) continue;
 
+        char tbuf[32], dbuf[64], sbuf[64], nbuf[MAX_NAME_LEN];
         time_t now = time(NULL);
         struct tm ti;
         localtime_r(&now, &ti);
         if (ti.tm_year < 120) {
-            snprintf(buf, sizeof(buf), "--:--:--");
-            lv_label_set_text(s_label_time, buf);
-            lv_label_set_text(s_label_date, "waiting for SNTP...");
+            snprintf(tbuf, sizeof(tbuf), "--:--:--");
+            snprintf(dbuf, sizeof(dbuf), "waiting for SNTP...");
         } else {
-            snprintf(buf, sizeof(buf), "%02d:%02d:%02d", ti.tm_hour, ti.tm_min, ti.tm_sec);
-            lv_label_set_text(s_label_time, buf);
+            snprintf(tbuf, sizeof(tbuf), "%02d:%02d:%02d", ti.tm_hour, ti.tm_min, ti.tm_sec);
             static const char* wd[] = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
-            snprintf(buf, sizeof(buf), "%04d/%02d/%02d  %s", ti.tm_year + 1900,
+            snprintf(dbuf, sizeof(dbuf), "%04d/%02d/%02d  %s", ti.tm_year + 1900,
                      ti.tm_mon + 1, ti.tm_mday, wd[ti.tm_wday]);
-            lv_label_set_text(s_label_date, buf);
         }
-
-        lv_label_set_text(s_label_song, mp3_player_current_name());
+        snprintf(nbuf, sizeof(nbuf), "%s", mp3_player_current_name());
         mp3_state_t st = mp3_player_state();
-        snprintf(buf, sizeof(buf), "%s  VOL:%d  %s",
+        snprintf(sbuf, sizeof(sbuf), "%s  VOL:%d  %s",
                  st == MP3_PLAYING ? "PLAY" : (st == MP3_PAUSED ? "PAUSE" : "STOP"),
                  mp3_player_get_volume(),
                  s_wifi_connected ? "WiFi OK" : "WiFi --");
-        lv_label_set_text(s_label_status, buf);
+
+        // esp_lvgl_port 1.4 要求所有 LVGL 调用必须加锁
+        lvgl_port_lock(0);
+        lv_label_set_text(s_label_time, tbuf);
+        lv_label_set_text(s_label_date, dbuf);
+        lv_label_set_text(s_label_song, nbuf);
+        lv_label_set_text(s_label_status, sbuf);
+        lvgl_port_unlock();
 
         // 每 10 秒保存续播位置
         if (++tick % 10 == 0) mp3_player_save_position();
