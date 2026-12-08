@@ -1,4 +1,4 @@
 dependencies:
+  # ST7789 驱动内置于 IDF 的 esp_lcd 组件（esp_lcd_panel_st7789.h），无需外部组件
   lvgl/lvgl: "8.3.11"
   espressif/esp_lvgl_port: "1.4.0"
-  espressif/esp_lcd_st7789: "^1.4.0"
