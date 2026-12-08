@@ -100,13 +100,13 @@ static void ui_build(void) {
     // 上半区：时间（大字）
     s_label_time = lv_label_create(scr);
     lv_label_set_text(s_label_time, "--:--:--");
-    lv_obj_set_style_text_font(s_label_time, &lv_font_montserrat_48, 0);
+    lv_obj_set_style_text_font(s_label_time, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(s_label_time, lv_color_hex(0x00E5FF), 0);
     lv_obj_align(s_label_time, LV_ALIGN_TOP_MID, 0, 30);
 
     s_label_date = lv_label_create(scr);
     lv_label_set_text(s_label_date, "----/--/--  ---");
-    lv_obj_set_style_text_font(s_label_date, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(s_label_date, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(s_label_date, lv_color_hex(0xB0C4DE), 0);
     lv_obj_align(s_label_date, LV_ALIGN_TOP_MID, 0, 95);
 
@@ -133,7 +133,7 @@ static void ui_build(void) {
     s_label_song = lv_label_create(card);
     lv_label_set_text(s_label_song, "(no mp3)");
     lv_obj_set_width(s_label_song, 190);
-    lv_obj_set_style_text_font(s_label_song, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_font(s_label_song, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(s_label_song, lv_color_hex(0xFFFFFF), 0);
     lv_obj_align(s_label_song, LV_ALIGN_TOP_LEFT, 8, 30);
 
@@ -145,7 +145,6 @@ static void ui_build(void) {
 }
 
 static void ui_update_task(void* arg) {
-    char buf[64];
     static int tick = 0;
     while (1) {
         vTaskDelay(1000 / portTICK_PERIOD_MS);
@@ -339,7 +338,7 @@ static void lcd_init(void) {
         .vres = LCD_HEIGHT,
         .monochrome = false,
         .rotation = { .swap_xy = false, .mirror_x = false, .mirror_y = false },
-        .flags = { .buff_dma = true, .swap_bytes = false },
+        .flags = { .buff_dma = true },
     };
     s_disp = lvgl_port_add_disp(&disp_cfg);
     ESP_ERROR_CHECK(s_disp ? ESP_OK : ESP_FAIL);

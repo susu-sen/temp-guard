@@ -51,8 +51,9 @@ static void nvs_load(int* track, int* vol) {
     *track = 0; *vol = 60;
     nvs_handle_t h;
     if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &h) != ESP_OK) return;
-    nvs_get_i32(h, NVS_KEY_TRACK, track);
-    nvs_get_i32(h, NVS_KEY_VOL, vol);
+    int32_t v = 0;
+    if (nvs_get_i32(h, NVS_KEY_TRACK, &v) == ESP_OK) *track = (int)v;
+    if (nvs_get_i32(h, NVS_KEY_VOL, &v) == ESP_OK) *vol = (int)v;
     nvs_close(h);
     if (*vol < 0) *vol = 0;
     if (*vol > 100) *vol = 100;
