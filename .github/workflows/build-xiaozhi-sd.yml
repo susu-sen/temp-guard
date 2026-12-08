@@ -1,0 +1,103 @@
+name: Build B-state Xiaozhi (CAM board, SD preserved)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ xiaozhi-sd-fw ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+    - name: Checkout custom board files
+      uses: actions/checkout@v4
+      with:
+        path: config
+        ref: ${{ github.sha }}
+
+    - name: Prepare upstream xiaozhi-esp32
+      shell: bash
+      run: |
+        set -e
+        git clone --depth 1 --branch main https://github.com/78/xiaozhi-esp32.git "$GITHUB_WORKSPACE/xiaozhi"
+        rm -f "$GITHUB_WORKSPACE/xiaozhi/main/boards/bread-compact-wifi-s3cam/compact_wifi_board_s3cam.cc"
+        cp -r "$GITHUB_WORKSPACE/config/boards/xiaozhi-handheld-sd/." "$GITHUB_WORKSPACE/xiaozhi/main/boards/bread-compact-wifi-s3cam/"
+
+    - name: Build Xiaozhi firmware
+      shell: bash
+      run: |
+        set -o pipefail
+        LOG_FILE="$GITHUB_WORKSPACE/xiaozhi-sd-build.log"
+        {
+          set -e
+          echo "GITHUB_SHA=${{ github.sha }}"
+          cd "$GITHUB_WORKSPACE/xiaozhi"
+          echo "===== effective board config.h ====="
+          cat main/boards/bread-compact-wifi-s3cam/config.h
+          . $IDF_PATH/export.sh
+          python scripts/build.py bread-compact-wifi-s3cam --name xiaozhi-handheld-sd --zip
+        } 2>&1 | tee "$LOG_FILE"
+        echo "BUILD_EXIT=${PIPESTATUS[0]}" | tee -a "$LOG_FILE"
+
+    - name: Publish build log
+      if: always()
+      shell: bash
+      run: |
+        set -e
+        LOG_FILE="$GITHUB_WORKSPACE/xiaozhi-sd-build.log"
+        git clone --depth 1 --branch build-logs --single-branch "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$GITHUB_WORKSPACE/logrepo"
+        mkdir -p "$GITHUB_WORKSPACE/logrepo/logs"
+        if [ -f "$LOG_FILE" ]; then
+          cp "$LOG_FILE" "$GITHUB_WORKSPACE/logrepo/logs/xiaozhi-sd-latest.log"
+          echo "===== xiaozhi-sd build log tail =====" >> "$GITHUB_STEP_SUMMARY"
+          tail -n 120 "$LOG_FILE" >> "$GITHUB_STEP_SUMMARY" || true
+        else
+          echo "No xiaozhi-sd-build.log was produced" > "$GITHUB_WORKSPACE/logrepo/logs/xiaozhi-sd-latest.log"
+        fi
+        cd "$GITHUB_WORKSPACE/logrepo"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -m "ci: xiaozhi-sd build log ${{ github.run_id }}" || true
+        git push origin HEAD:build-logs
+
+    - name: Check build result
+      shell: bash
+      run: |
+        LOG_FILE="$GITHUB_WORKSPACE/xiaozhi-sd-build.log"
+        if ! grep -q "BUILD_EXIT=0" "$LOG_FILE"; then
+          echo "ERROR: xiaozhi-sd build failed, see log"
+          exit 1
+        fi
+
+    - name: Publish firmware
+      shell: bash
+      run: |
+        set -e
+        FW_DIR="$GITHUB_WORKSPACE/fw-sd"
+        mkdir -p "$FW_DIR"
+        cp "$GITHUB_WORKSPACE/xiaozhi/build"/*.bin "$FW_DIR/" 2>/dev/null || true
+        cp "$GITHUB_WORKSPACE/xiaozhi/build/bootloader/bootloader.bin" "$FW_DIR/" 2>/dev/null || true
+        cp "$GITHUB_WORKSPACE/xiaozhi/build/partition_table/partition-table.bin" "$FW_DIR/" 2>/dev/null || true
+        cp "$GITHUB_WORKSPACE/xiaozhi/releases"/*.zip "$FW_DIR/" 2>/dev/null || true
+        cp "$GITHUB_WORKSPACE/xiaozhi/sdkconfig" "$FW_DIR/sdkconfig-xiaozhi-sd.txt" 2>/dev/null || true
+        ls -lh "$FW_DIR"
+        cd "$GITHUB_WORKSPACE/logrepo"
+        mkdir -p firmware-xiaozhi-sd
+        cp "$FW_DIR"/* firmware-xiaozhi-sd/
+        git add .
+        git commit -m "ci: xiaozhi-sd firmware ${{ github.run_id }}" || true
+        git push origin HEAD:build-logs
+
+    - name: Upload firmware artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: xiaozhi-sd-firmware
+        path: fw-sd
+        if-no-files-found: error
+        retention-days: 90
