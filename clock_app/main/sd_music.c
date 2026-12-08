@@ -75,7 +75,16 @@ const playlist_t* sd_music_scan(void) {
             if (!ends_with_mp3(e->d_name)) continue;
             track_t* t = &s_playlist.items[s_playlist.count];
             snprintf(t->name, sizeof(t->name), "%.127s", e->d_name);
-            snprintf(t->path, sizeof(t->path), "%.255s/%.127s", dirs[d], e->d_name);
+            // 手动拼接路径，避免 -Werror=format-truncation 对双 %s 的保守报警
+            size_t dlen = strlen(dirs[d]);
+            if (dlen > sizeof(t->path) - 2) dlen = sizeof(t->path) - 2;
+            memcpy(t->path, dirs[d], dlen);
+            t->path[dlen] = '/';
+            size_t nlen = strlen(e->d_name);
+            size_t room = sizeof(t->path) - dlen - 2;
+            if (nlen > room) nlen = room;
+            memcpy(t->path + dlen + 1, e->d_name, nlen);
+            t->path[dlen + 1 + nlen] = '\0';
             s_playlist.count++;
         }
         closedir(dir);
