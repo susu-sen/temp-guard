@@ -208,9 +208,13 @@ static void key_isr_task(void* arg) {
             if (last[i] && !level) {           // 下降沿：按下
                 down_t[i] = xTaskGetTickCount() * portTICK_PERIOD_MS;
             } else if (!last[i] && level) {    // 上升沿：松开
-                uint32_t held = xTaskGetTickCount() * portTICK_PERIOD_MS - down_t[i];
-                key_evt_t ev = { .id = keys[i].id, .pressed = false, .t_ms = held };
-                xQueueSend(s_key_queue, &ev, 0);
+                // 长按触发时 down_t 已清零；此时松手不能再发短按事件，
+                // 否则「长按下一首」会连带把音量也 +1。
+                if (down_t[i] > 0) {
+                    key_evt_t ev = { .id = keys[i].id, .pressed = false, .t_ms = 0 };
+                    xQueueSend(s_key_queue, &ev, 0);
+                }
+                down_t[i] = 0;
             }
             last[i] = level;
         }
