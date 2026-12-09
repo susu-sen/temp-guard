@@ -12,6 +12,8 @@
 #include "sd_card.h"
 
 #include <esp_log.h>
+#include <esp_ota_ops.h>
+#include <esp_partition.h>
 #include <driver/i2c_master.h>
 #include <esp_lcd_panel_vendor.h>
 #include <esp_lcd_panel_io.h>
@@ -67,6 +69,7 @@ private:
     Button boot_button_;
     Button volume_up_button_;
     Button volume_down_button_;
+    bool boot_long_pressed_ = false;   // BOOT 长按 2 秒标志，松手后才切态
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
     LcdDisplay* display_;
 #endif
@@ -164,12 +167,20 @@ private:
 
     void InitializeButtons() {
         boot_button_.OnClick([this]() {
+            if (boot_long_pressed_) return;   // 长按已触发，松手时不再当短按处理
             auto& app = Application::GetInstance();
             if (app.GetDeviceState() == kDeviceStateStarting) {
                 EnterWifiConfigMode();
                 return;
             }
             app.ToggleChatState();
+        });
+
+        // 长按 2 秒只置标志；真正的切态必须等松手（OnPressUp）再执行，
+        // 否则 GPIO0 一直被拉低，esp_restart 后会进串口下载模式。
+        boot_button_.OnLongPress([this]() {
+            boot_long_pressed_ = true;
+            ESP_LOGI(TAG, "BOOT long press -> will switch to clock on release");
         });
 
         // VOL+ / VOL- 两态共用音量键（官方 s3cam 原为 NC，本板 GPIO2 / GPIO48）
@@ -194,6 +205,20 @@ private:
         volume_down_button_.OnLongPress([this]() {
             GetAudioCodec()->SetOutputVolume(0);
             ESP_LOGI(TAG, "VOL- long -> mute");
+        });
+
+        // 松手后再切回时钟态（ota_0），此时 GPIO0 已恢复高电平，不会进下载模式
+        boot_button_.OnPressUp([this]() {
+            if (!boot_long_pressed_) return;
+            boot_long_pressed_ = false;
+            const esp_partition_t* target = esp_partition_find_first(
+                ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, nullptr);
+            if (target && esp_ota_set_boot_partition(target) == ESP_OK) {
+                ESP_LOGI(TAG, "switch to clock (ota_0), rebooting");
+                esp_restart();
+            } else {
+                ESP_LOGE(TAG, "set boot partition to ota_0 failed");
+            }
         });
     }
 
@@ -241,7 +266,7 @@ private:
 
 public:
     CompactWifiBoardS3Cam() :
-        boot_button_(BOOT_BUTTON_GPIO),
+        boot_button_(BOOT_BUTTON_GPIO, false, 2000),   // BOOT 长按 2 秒切回时钟
         volume_up_button_(VOLUME_UP_BUTTON_GPIO),
         volume_down_button_(VOLUME_DOWN_BUTTON_GPIO) {
 #ifndef CONFIG_BREAD_COMPACT_WIFI_CAM_DISABLE_LCD
