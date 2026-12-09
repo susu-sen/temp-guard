@@ -77,6 +77,7 @@ jobs:
         cp "$GITHUB_WORKSPACE/clock-app/build/clock-app.bin" "$FW_DIR/" 2>/dev/null || true
         cp "$GITHUB_WORKSPACE/clock-app/build/bootloader/bootloader.bin" "$FW_DIR/" 2>/dev/null || true
         cp "$GITHUB_WORKSPACE/clock-app/build/partition_table/partition-table.bin" "$FW_DIR/" 2>/dev/null || true
+        cp "$GITHUB_WORKSPACE/clock-app/build/ota_data_initial.bin" "$FW_DIR/" 2>/dev/null || true
         ls -lh "$FW_DIR"
         cd "$GITHUB_WORKSPACE/logrepo"
         mkdir -p firmware-clock-v2
